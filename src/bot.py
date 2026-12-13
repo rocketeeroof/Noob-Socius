@@ -52,6 +52,7 @@ class MyBot(Bot):
 
         if len(packet.balls) == 0:
             return ControllerState()
+        print(self.superpacket.controller.__class__)
         
         if self.superpacket.controller.active_sequence is not None and not self.superpacket.controller.active_sequence.done:
             return self.superpacket.controller.active_sequence.tick(packet)
@@ -78,4 +79,4 @@ class MyBot(Bot):
 
 
 if __name__ == "__main__":
-    MyBot("scumclass/noob_socius_proto").run()
+    MyBot("scumclass/noob_socius_v1").run()

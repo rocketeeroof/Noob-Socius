@@ -5,10 +5,16 @@ from extra_code.ballread import *
 from extra_code.moves import *
 from extra_code.extrafunc import *
 
-class strategy_hoops():
+from extra_code.strategy_general import *
+
+from extra_code.moves.soccar import *
+from extra_code.moves.rumble import *
+from extra_code.moves.dropshot import *
+from extra_code.moves.hoops import *
+
+class strategy_hoops(strategy_general):
     def __init__(self):
-        self.playerMoves = {}
-        self.boost_class = None
+        super().__init__()
 
     def run(self, packet, index):
         my_car = packet.car_info.players[index]

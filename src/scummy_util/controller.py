@@ -35,7 +35,6 @@ class controller():
 
     def set_jump_safe(self, jump, car):
         self.controls.jump = jump
-        print("Safe jump!")
         if car.has_double_jumped == False and car.has_jumped == True and car.has_dodged == False and car.last_input.jump == False and jump == True:
             self.set_pitch(0)
             self.set_yaw(0)
@@ -54,6 +53,18 @@ class controller():
     # Reset
     def reset(self):
         self.controls = ControllerState()
+    #
+    def basic_drive_to(self, transfer, target, throttle, boost):
+        '''
+        Equivalent to:
+
+        - controls.steer = steer_towards_target(my_car, ?)
+        - controls.throttle = ?
+        - controls.boost = ?
+        '''
+        self.set_steer(steer_toward_target(transfer.my_car, target))
+        self.set_throttle(throttle)
+        self.set_boost(boost)
     # Basic functions
     def drive_to(self, car, pos, max_speed = 2300, boost_preserved = 100, preferred_dir = 0, stop = True):
         '''
@@ -106,6 +117,19 @@ class controller():
                 ControlStep(duration=0.45, controls=ControllerState()),
             ]
         )
+
+        return self.active_sequence.tick(packet)
+
+    def speed_flip(self, packet, dir):
+
+        self.active_sequence = Sequence([
+            ControlStep(duration=5/60, controls=ControllerState(steer = -dir, boost = True)),
+            ControlStep(duration=1/60, controls=ControllerState(jump = True, boost = True)),
+            ControlStep(duration=0.05, controls=ControllerState(jump = False, boost = True)),
+            ControlStep(duration=1/60, controls=ControllerState(yaw = dir, jump = True, pitch = -1, boost = True)),
+            ControlStep(duration=0.6, controls=ControllerState(pitch = 1, boost = True)),
+            ControlStep(duration=0.2, controls=ControllerState(yaw = dir, roll = dir, boost = True)),
+        ])
 
         return self.active_sequence.tick(packet)
 
