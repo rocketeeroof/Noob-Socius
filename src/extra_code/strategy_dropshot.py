@@ -9,12 +9,16 @@ from extra_code.strategy_general import *
 
 from extra_code.moves.soccar import *
 from extra_code.moves.rumble import *
-from extra_code.moves.dropshot import *
+from extra_code.moves.dropshot.kickoff import *
 from extra_code.moves.hoops import *
+
+from extra_code.transfer_packets import *
 
 class strategy_dropshot(strategy_general):
     def __init__(self):
         super().__init__()
 
     def run(self, packet, index):
-        my_car = packet.car_info.players[index]
+        self.set_move_all(packet, kickoff())
+        self.confirm_own_move(packet.car_info.index)
+        self.execute_own_move(packet)

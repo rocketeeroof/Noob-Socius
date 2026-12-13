@@ -6,6 +6,8 @@ from util.orientation import Orientation, relative_location
 from util.vec import Vec3
 from scummy_util import moremath
 
+from scummy_util.moremath import point_toward
+
 from rlbot_flatbuffers import CarAnchor
 
 import math
@@ -105,6 +107,14 @@ class controller():
         # Boost
         if backwards == False and stop_throttle == 0 and 0 <= forward_velocity < max_speed and car.boost > boost_preserved:
             self.set_boost(True)
+    # Point at
+    def point_at_dir(self, aerial_front, car_direction, car_rotation, rot_vel):
+        '''
+        Point the car at a certain direction in the air
+        '''
+        p, y = point_toward(aerial_front, car_direction, car_rotation, rot_vel)
+        self.set_pitch(p)
+        self.set_yaw(y)
 
     def begin_front_flip(self, packet: GamePacket) -> ControllerState:
         self.active_sequence = Sequence(

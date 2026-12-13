@@ -12,6 +12,8 @@ from extra_code.moves.rumble import *
 from extra_code.moves.dropshot import *
 from extra_code.moves.hoops import *
 
+from extra_code.transfer_packets import *
+
 class strategy_hoops(strategy_general):
     def __init__(self):
         super().__init__()
