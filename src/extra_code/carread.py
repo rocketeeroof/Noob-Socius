@@ -78,6 +78,19 @@ def newJumpTime(h, double):
     else:
         return solve_quadratic(392.2802734375, 272.7626953125, 17.671875, h, 1), 1# Get the controls (Intended point direction(Vec3), Current point direction(Vec3))
 
+def offset_out_of_cube(offset, dir, length, width, height):
+    forward_dir = dir.forward
+    right_dir = dir.right
+    up_dir = dir.up
+
+    offset_forward = offset.dot(forward_dir)
+    offset_right = offset.dot(right_dir)
+    offset_up = offset.dot(up_dir)
+    offset -= forward_dir * clamp(offset_forward, -length, length)
+    offset -= right_dir * clamp(offset_right, -width, width)
+    offset -= up_dir * clamp(offset_up, -height, height)
+    return offset
+
 def air_pos(pos, vel, t):
     return pos + vel * t + Vec3(0, 0, -325) * t**2
 

@@ -80,6 +80,9 @@ class abstract_situation():
         self.render = render(renderer)
         self.gamemode = gamemode(config)
 
+    def get_match_phase(self):
+        return str(self.match_info.match_phase)[11:]
+
     def update(self, match_info):
         self.match_info = match_info
 
