@@ -9,6 +9,7 @@ from extra_code.strategy_general import *
 
 from extra_code.moves.soccar.kickoff import *
 from extra_code.moves.soccar.straight_ball_shot import *
+from extra_code.moves.soccar.aerial import *
 from extra_code.moves.rumble import *
 from extra_code.moves.dropshot import *
 from extra_code.moves.hoops import *
@@ -24,6 +25,7 @@ class strategy_soccar(strategy_general):
         if packet.abstract_info.get_match_phase() == "Kickoff":
             self.set_move_all(packet, kickoff())
         else:
-            self.set_move_all(packet, straight_ball_shot("Single"))
+            # self.set_move_all(packet, straight_ball_shot("Single"))
+            self.set_move_all(packet, aerial(True))
         self.confirm_own_move(packet.car_info.index)
         self.execute_own_move(packet)
