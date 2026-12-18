@@ -10,10 +10,10 @@ from extra_code.carread import air_pos, offset_out_of_cube
 import math
 
 class refuel():
-    def __init__(self):
-        self.boost_pad_preference = 0
-        self.target_pos = Vec3(0, 0, 0)
-        self.allow_driving_outward = True
+    def __init__(self, boost_pad_preference, target_pos, allow_driving_outward = False):
+        self.boost_pad_preference = boost_pad_preference
+        self.target_pos = target_pos
+        self.allow_driving_outward = allow_driving_outward
         self.target_pad = None
 
     def get_pad(self, packet: superpacket, self_in_packet: basic_self_transfer):

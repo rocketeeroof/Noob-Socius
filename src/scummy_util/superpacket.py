@@ -37,6 +37,7 @@ class cars():
         self.opponents = None
         self.teams = None
         self.index = 0
+        self.team = 0
 
     def update(self, index, players, teams):
         self.players = players
@@ -44,8 +45,9 @@ class cars():
         self.opponents = players_in_team()
         self.teams = teams
         self.index = index
+        self.team = self.players[index].team
         for i in range(len(self.players)):
-            if self.players[i].team == self.players[index].team:
+            if self.players[i].team == self.team:
                 self.teammates.indexes.append(i)
                 self.teammates.team_size += 1
             else:

@@ -8,9 +8,21 @@ from util.orientation import Rotator
 from extra_code.carread import air_pos, offset_out_of_cube
 import math
 
+def aim_at_goal(bpos, bvel, goal_pos):
+    y_dev = abs(bpos.y - goal_pos.y)
+    gpos = goal_pos + Vec3(0, 0, y_dev * min(y_dev / 5120, 1))
+    offset = bpos + (bpos - gpos).rescale(92.75)
+    return offset
+
+def aim_at_floor_dropshot(bpos, bvel, goal_pos):
+    gpos = goal_pos + Vec3(0, 0, 2000 * (1 - 2 * bool(goal_pos.y * bpos.y > 0)))
+    offset = bpos + (bpos - gpos).rescale(92.75)
+    return offset
+
 class straight_ball_shot():
-    def __init__(self, shot_type = "Single"):
+    def __init__(self, shot_type = "Single", func = aim_at_goal):
         self.shot_type = shot_type
+        self.used_func = func
 
     def get_double_jump(self):
         return self.shot_type == "Double"
@@ -28,12 +40,6 @@ class straight_ball_shot():
             d = travel_d[drive_t] + travel_v[drive_t] * jump_t / 120
             return d >= new_pos.flat().dist(cpos.flat())
         return False
-
-    def aim_at_goal(self, bpos, bvel, goal_pos):
-        y_dev = abs(bpos.y - goal_pos.y)
-        gpos = goal_pos + Vec3(0, 0, y_dev * min(y_dev / 5120, 1))
-        offset = bpos + (bpos - gpos).rescale(92.75)
-        return offset
 
     def predict_ball(self, packet: superpacket, target_func, v, b):
         self_in_packet = basic_self_transfer(packet)
@@ -73,7 +79,7 @@ class straight_ball_shot():
     def drive_to_point_in_air(self, packet: superpacket, self_in_packet: basic_self_transfer, tick_nr, full_speed, bpos, bvel):
         team_side = self_in_packet.my_car.team * 2 - 1
         goal_pos = Vec3(0, -team_side * 5120, 0)
-        new_bpos = self.aim_at_goal(bpos, bvel, goal_pos)
+        new_bpos = self.used_func(bpos, bvel, goal_pos)
         packet.abstract_info.render.add_point(new_bpos, 0.01, 0.01, packet.abstract_info.render.renderer.white)
         on_ground = str(packet.car_info.players[packet.car_info.index].air_state) == "AirState.OnGround"
         jt, ja = jump_time(new_bpos.z - 17, self.get_double_jump())
@@ -116,7 +122,7 @@ class straight_ball_shot():
 
     def run(self, packet: superpacket):
         self_in_packet = basic_self_transfer(packet)
-        tick_nr, full_speed = self.predict_ball(packet, self.aim_at_goal, self_in_packet.car_velocity.flat().length(), self_in_packet.boost)
+        tick_nr, full_speed = self.predict_ball(packet, self.used_func, self_in_packet.car_velocity.flat().length(), self_in_packet.boost)
         bpos = Vec3(packet.ball_info.ball_states[tick_nr - 1].physics.location)
         bvel = Vec3(packet.ball_info.ball_states[tick_nr - 1].physics.velocity)
         self.drive_to_point_in_air(packet, self_in_packet, tick_nr, full_speed, bpos, bvel)
